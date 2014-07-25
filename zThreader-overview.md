@@ -76,21 +76,21 @@ This method must be overridden by your custom zThread. It is here where your ope
 
 Once more note that your custom operation must be written in a manner that is works in *iterations*. For the sake of argument, consider this example as the function body :
 
-`var stepsPerIteration = 2500;
+> var stepsPerIteration = 2500;
 
-for ( var i = 0; i < stepsPerIteration; ++i )
-{
-    if ( this._iterations >= MAX_ITERATIONS )
-    {
-        return true;
-    }
-    else {
-        // execute operation (and increment iteration)
-        someHeavyOperationDefinedElsewhere();
-        ++this._iterations
-    }
-}
-return false;`
+> for ( var i = 0; i < stepsPerIteration; ++i )
+> {
+>     if ( this._iterations >= MAX_ITERATIONS )
+>     {
+>         return true;
+>     }
+>     else {
+>         // execute operation (and increment iteration)
+>         someHeavyOperationDefinedElsewhere();
+>         ++this._iterations
+>     }
+> }
+> return false;
 
 Basically the above method describes that upon each invocation of the _executeInternal_-method, the function will invoke the _someHeavyOperationDefinedElsewhere_-method 2500 times, until the maximum amount of _MAX_ITERATIONS_ has completed (let's assume it's a large number like 15000000). This means that _executeInternal_ has to be invoked 6000 times before the zThread has completed all its operations. Note that it is possible that a threads internal execution is called several times, as long as it can complete the operation within the allotted CPU time.
 
