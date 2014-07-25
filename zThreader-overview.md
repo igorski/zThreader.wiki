@@ -38,11 +38,11 @@ Invoked by given _zThread_ when it has completed its operations. This removes th
 
 Returns a boolean value whether given _zThread_ is currently being managed by the zThreader.
 
-**stop**
+**stop**()
 
 Removes all registered threads from the zThreader and stop listening to allotted CPU time, basically flushing the existing queue.
 
-**getAmountOfThreads**
+**getAmountOfThreads**()
 
 Returns the number of actively running threads.
 
@@ -52,4 +52,48 @@ Where _aPercentage_ is a numerical value between 0 - 1 to dictate the amount of 
 
 ### zgor.ZThread
 
-TODO: write the thing
+A _zThread_ is a function/"class"-instance. As such, your custom threads' prototype must extend a zThread. A custom zThread should ideally only contain a custom _executeInternal_-function body where your custom operations are executed. A zThread should be instantiated and its _run_-method must be invoked, after which it can be ignored as invoking _run_ will ensure it will register itself into the ZThreader who will execute it as it sees fit, and removes it when ready. As such you need to maintain no reference to the zThread so it will be garbage collected automatically and memory can be freed when it has completed it's life cycle.
+
+### zThread constructor and public methods:
+
+**zgor.ZThread**( aOptionalCallback )
+
+Constructs a new zThread instance. _aOptionalCallback_ is an optional Function reference. This is a method that will be executed once the zThread has completed its operation, you can use this to tie together (asynchronous) application logic that is dependent upon the zThread operation results.
+
+**run**()
+
+Will register the thread into the zThreader, which in turn will execute its operations as it sees fit.
+
+**execute**()
+
+Invoked by the zThreader when the CPU has allotted time for this thread, this method shouldn't be invoked manually. Your custom zThread extension mustn't override this method, but rather override _executeInternal_
+
+### zThread protected methods:
+
+**_executeInternal**()
+
+This method must be overridden by your custom zThread. It is here where your operations are executed. This method must return a boolean value which is *true* when the thread has finished all its operations. If the thread still hasn't finished, it must return *false* to instruct the base _execute_-method that the thread must remain registered in the zThreader.
+
+Once more note that your custom operation must be written in a manner that is works in *iterations*. For the sake of argument, consider this example as the function body :
+
+`var stepsPerIteration = 2500;`
+
+`for ( var i = 0; i < stepsPerIteration; ++i )`
+`{`
+    `if ( this._iterations >= MAX_ITERATIONS )`
+    `{`
+        `return true;`
+    `}`
+    `else {`
+        `// execute operation (and increment iteration)`
+        `someHeavyOperationDefinedElsewhere();`
+        `++this._iterations`
+    `}`
+`}`
+`return false;`
+
+Basically the above method describes that upon each invocation of the _executeInternal_-method, the function will invoke the _someHeavyOperationDefinedElsewhere_-method 2500 times, until the maximum amount of _MAX_ITERATIONS_ has completed (let's assume it's a large number like 15000000). This means that _executeInternal_ has to be invoked 6000 times before the zThread has completed all its operations. Note that it is possible that a threads internal execution is called several times, as long as it can complete the operation within the allotted CPU time.
+
+**handleComplete**()
+
+Automatically invoked by the zThread base _execute_-method once its operations have completed. This will unregister the zThread from the zThreader and invoke the registered callback (if there was one). After completion the zThread can be garbage collected (unless strong references to it remain within your application).
