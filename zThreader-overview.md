@@ -50,7 +50,7 @@ Returns the number of actively running threads.
 
 Where _aPercentage_ is a numerical value between 0 - 1 to dictate the amount of CPU resources we'd like to distribute to the zThreader.
 
-### zgor.ZThread
+## zgor.ZThread
 
 A _zThread_ is a function/"class"-instance. As such, your custom threads' prototype must extend a zThread. A custom zThread should ideally only contain a custom _executeInternal_-function body where your custom operations are executed. A zThread should be instantiated and its _run_-method must be invoked, after which it can be ignored as invoking _run_ will ensure it will register itself into the ZThreader who will execute it as it sees fit, and removes it when ready. As such you need to maintain no reference to the zThread so it will be garbage collected automatically and memory can be freed when it has completed it's life cycle.
 
@@ -76,21 +76,21 @@ This method must be overridden by your custom zThread. It is here where your ope
 
 Once more note that your custom operation must be written in a manner that is works in *iterations*. For the sake of argument, consider this example as the function body :
 
-`var stepsPerIteration = 2500;`
+`var stepsPerIteration = 2500;
 
-`for ( var i = 0; i < stepsPerIteration; ++i )`
-`{`
-    `if ( this._iterations >= MAX_ITERATIONS )`
-    `{`
-        `return true;`
-    `}`
-    `else {`
-        `// execute operation (and increment iteration)`
-        `someHeavyOperationDefinedElsewhere();`
-        `++this._iterations`
-    `}`
-`}`
-`return false;`
+for ( var i = 0; i < stepsPerIteration; ++i )
+{
+    if ( this._iterations >= MAX_ITERATIONS )
+    {
+        return true;
+    }
+    else {
+        // execute operation (and increment iteration)
+        someHeavyOperationDefinedElsewhere();
+        ++this._iterations
+    }
+}
+return false;`
 
 Basically the above method describes that upon each invocation of the _executeInternal_-method, the function will invoke the _someHeavyOperationDefinedElsewhere_-method 2500 times, until the maximum amount of _MAX_ITERATIONS_ has completed (let's assume it's a large number like 15000000). This means that _executeInternal_ has to be invoked 6000 times before the zThread has completed all its operations. Note that it is possible that a threads internal execution is called several times, as long as it can complete the operation within the allotted CPU time.
 
