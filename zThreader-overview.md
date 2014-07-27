@@ -68,6 +68,14 @@ Will register the thread into the zThreader, which in turn will execute its oper
 
 Invoked by the zThreader when the CPU has allotted time for this thread, this method shouldn't be invoked manually. Your custom zThread extension mustn't override this method, but rather override _executeInternal_
 
+**sleep**( timeoutInMilliseconds )
+
+Can be invoked to temporarily halt a threads execution (for given period timeout, in milliseconds). During the timeout the thread will not execute its operations and the zThreader will increase allotted time for the remaining (active) threads.
+
+**isExecutable**()
+
+Returns a boolean indicating whether the thread can be executed (if sleep() has been invoked it should be suspended and thus return false). This is queried by the zThreader prior to execution.
+
 ### zThread protected methods:
 
 **_executeInternal**()
