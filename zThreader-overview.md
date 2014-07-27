@@ -80,27 +80,9 @@ Returns a boolean indicating whether the thread can be executed (if sleep() has 
 
 **_executeInternal**()
 
-This method must be overridden by your custom zThread. It is here where your operations are executed. This method must return a boolean value which is *true* when the thread has finished all its operations. If the thread still hasn't finished, it must return *false* to instruct the base _execute_-method that the thread must remain registered in the zThreader.
+This method must be overridden by your custom zThread. It is here where your operations are executed. This method must return a boolean value which is *true* when the thread has finished all its operations and can be removed from the zThreader. If the thread still hasn't finished, it must return *false* to instruct the base _execute_-method that the thread must remain registered in the zThreader, so it can continue to execute on the next available time slot.
 
-Once more note that your custom operation must be written in a manner that is works in *iterations*. For the sake of argument, consider this example as the function body :
-
-> var stepsPerIteration = 2500;
-
-> for ( var i = 0; i < stepsPerIteration; ++i )
-> {
->     if ( this._iterations >= MAX_ITERATIONS )
->     {
->         return true;
->     }
->     else {
->         // execute operation (and increment iteration)
->         someHeavyOperationDefinedElsewhere();
->         ++this._iterations
->     }
-> }
-> return false;
-
-Basically the above method describes that upon each invocation of the _executeInternal_-method, the function will invoke the _someHeavyOperationDefinedElsewhere_-method 2500 times, until the maximum amount of _MAX_ITERATIONS_ has completed (let's assume it's a large number like 15000000). This means that _executeInternal_ has to be invoked 6000 times before the zThread has completed all its operations. Note that it is possible that a threads internal execution is called several times, as long as it can complete the operation within the allotted CPU time.
+Note that if your threads custom operation is loop-based (i.e. uses iterations and thus: can _finish_), you can use the protected __iterations_-property of the zThread (which is always 0 once it starts running) to count progress. For instance: if you are to perform a calculation over a maximum of 15 million iterations, you can increment __iterations_ inside this function body to monitor progress and "continue where you left off" in between adjacent executions by the zThreader.
 
 **handleComplete**()
 
