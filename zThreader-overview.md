@@ -68,9 +68,21 @@ Will register the thread into the zThreader, which in turn will execute its oper
 
 Invoked by the zThreader when the CPU has allotted time for this thread, this method shouldn't be invoked manually. Your custom zThread extension mustn't override this method, but rather override _executeInternal_
 
+**pause**()
+
+Halts a threads execution until _unpause_ has been invoked. This will leave the thread inside the zThreader, but will divide its allocated time over the remaining threads.
+
+**unpause**()
+
+Resumes a paused threads execution.
+
 **sleep**( timeoutInMilliseconds )
 
-Can be invoked to temporarily halt a threads execution (for given period timeout, in milliseconds). During the timeout the thread will not execute its operations and the zThreader will increase allotted time for the remaining (active) threads.
+Can be invoked to temporarily suspend a threads execution (for the given timeout period in milliseconds). During the timeout the thread will not execute its operations and the zThreader will increase allotted time for the remaining (active) threads.
+
+**stop**()
+
+Will halt the threads execution and remove it from the zThreader. Should be used when it is feasible to dispose a unfinished thread.
 
 **isExecutable**()
 
