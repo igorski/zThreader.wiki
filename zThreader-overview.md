@@ -86,7 +86,7 @@ Will halt the threads execution and remove it from the zThreader. Should be used
 
 **isExecutable**()
 
-Returns a boolean indicating whether the thread can be executed (if sleep() has been invoked it should be suspended and thus return false). This is queried by the zThreader prior to execution.
+Returns a boolean indicating whether the thread can be executed (if _sleep_ or _pause_ have been invoked it should be suspended and thus return false). This is queried by the zThreader prior to execution.
 
 ### zThread protected methods:
 
