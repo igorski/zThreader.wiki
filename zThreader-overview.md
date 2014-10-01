@@ -6,7 +6,7 @@ zThreader is a cross platform method that divides script execution evenly amongs
 
 Note : if you desire your custom thread to be finite and used only for performing a single (but heavy!) calculation: it is important to realize that it is up to you to write your operation in such a manner that it can be executed in separate iterations (consider having to do a loop of up to 15,000,000 cycles, you'd have to write the logic so that you can break the loop and continue where you left off). The zThread and its zThreader manager will take care off executing the code whenever the processor is idle. It is also important to notice that a zThreaded operation will run slower than running it synchronously in one go, but by writing an efficient iterated function, the difference can be negligible, and the benefit of having a responsive, smooth application makes it worth the effort!
 
-## zgor.ZThreader
+## zThreader
 
 Can be seen as a "static class" managing individual "threads". Each zThread will automatically register itself into (and out of) the zThreader when required.
 
@@ -50,13 +50,13 @@ Returns the number of actively running threads.
 
 Where _aPercentage_ is a numerical value between 0 - 1 to dictate the amount of CPU resources we'd like to distribute to the zThreader.
 
-## zgor.ZThread
+## zThread
 
 A _zThread_ is a function/"class"-instance. As such, your custom threads' prototype must extend a zThread. A custom zThread should ideally only contain a custom _executeInternal_-function body where your custom operations are executed. A zThread should be instantiated and its _run_-method must be invoked, after which it can be ignored as invoking _run_ will ensure it will register itself into the ZThreader who will execute it as it sees fit, and removes it when ready. As such you need to maintain no reference to the zThread so it will be garbage collected automatically and memory can be freed when it has completed it's life cycle.
 
 ### zThread constructor and public methods:
 
-**zgor.ZThread**( aOptionalCallback )
+**zThread**( aOptionalCallback )
 
 Constructs a new zThread instance. _aOptionalCallback_ is an optional Function reference. This is a method that will be executed once the zThread has completed its operation, you can use this to tie together (asynchronous) application logic that is dependent upon the zThread operation results.
 
