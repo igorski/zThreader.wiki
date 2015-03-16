@@ -18,7 +18,7 @@ If there are no threads registered (or all have completed their process), zThrea
 
 ### zThreader public methods:
 
-**init**( priority, fps )
+    init( priority, fps )
 
 where _priority_ is a percentage (in the 0 to 1 range) which dictates how much % of the CPU will be used upon each thread execution. Even a 100 % (1) allocation will keep the application more responsive as it would be in non-threaded execution. Lower values ensure smooth animations will retain their smoothness.
 
@@ -26,27 +26,27 @@ _fps_ is an optional value (defaults to 60) and implies "frames per second", whi
 
 Running this method once is the minimum you need to actually use zThreader within your application. The following public methods are all accessed by individual zThreads:
 
-**add**( zThread )
+    add( zThread )
 
 Invoked by given _zThread_ when its run-method is invoked. This adds a new zThread to the thread list, allowing zThreader to manage it (and thus execute its operations when resources are available). If this is the first addition of a Thread, the zThreader will automatically start listening to allotted CPU time.
 
-**remove**( zThread )
+    remove( zThread )
 
 Invoked by given _zThread_ when it has completed its operations. This removes the zThread from the thread list. If this leads to an empty thread list, the zThreader will automatically stop listening to allotted CPU time, remaining idle.
 
-**hasThread**( zThread )
+    hasThread( zThread )
 
 Returns a boolean value whether given _zThread_ is currently being managed by the zThreader.
 
-**stop**()
+    stop()
 
 Removes all registered threads from the zThreader and stop listening to allotted CPU time, basically flushing the existing queue.
 
-**getAmountOfThreads**()
+    getAmountOfThreads()
 
 Returns the number of actively running threads.
 
-**setPriority**( aPercentage )
+    setPriority( aPercentage )
 
 Where _aPercentage_ is a numerical value between 0 - 1 to dictate the amount of CPU resources we'd like to distribute to the zThreader.
 
@@ -56,46 +56,46 @@ A _zThread_ is a function/"class"-instance. As such, your custom threads' protot
 
 ### zThread constructor and public methods:
 
-**zThread**( aOptionalCallback )
+    zThread( aOptionalCallback )
 
 Constructs a new zThread instance. _aOptionalCallback_ is an optional Function reference. This is a method that will be executed once the zThread has completed its operation, you can use this to tie together (asynchronous) application logic that is dependent upon the zThread operation results.
 
-**run**()
+    run()
 
 Will register the thread into the zThreader, which in turn will execute its operations as it sees fit.
 
-**execute**()
+    execute()
 
 Invoked by the zThreader when the CPU has allotted time for this thread, this method shouldn't be invoked manually. Your custom zThread extension mustn't override this method, but rather override _executeInternal_
 
-**pause**()
+    pause()
 
 Halts a threads execution until _unpause_ has been invoked. This will leave the thread inside the zThreader, but will divide its allocated time over the remaining threads.
 
-**unpause**()
+    unpause()
 
 Resumes a paused threads execution.
 
-**sleep**( timeoutInMilliseconds )
+    sleep( timeoutInMilliseconds )
 
 Can be invoked to temporarily suspend a threads execution (for the given timeout period in milliseconds). During the timeout the thread will not execute its operations and the zThreader will increase allotted time for the remaining (active) threads.
 
-**stop**()
+    stop()
 
 Will halt the threads execution and remove it from the zThreader. Should be used when it is feasible to dispose a unfinished thread.
 
-**isExecutable**()
+    isExecutable()
 
 Returns a boolean indicating whether the thread can be executed (if _sleep_ or _pause_ have been invoked it should be suspended and thus return false). This is queried by the zThreader prior to execution.
 
 ### zThread protected methods:
 
-**_executeInternal**()
+    _executeInternal()
 
 This method must be overridden by your custom zThread. It is here where your operations are executed. This method must return a boolean value which is *true* when the thread has finished all its operations and can be removed from the zThreader. If the thread still hasn't finished, it must return *false* to instruct the base _execute_-method that the thread must remain registered in the zThreader, so it can continue to execute on the next available time slot.
 
 Note that if your threads custom operation is loop-based (i.e. uses iterations and thus: can _finish_), you can use the protected __iterations_-property of the zThread (which is always 0 once it starts running) to monitor progress. For instance: if you are to perform a calculation over a maximum of 15 million iterations, you can query and increment _iterations inside this function body to "continue where you left off" in between adjacent executions invoked by the zThreader.
 
-**handleComplete**()
+    handleComplete()
 
 Automatically invoked by the zThread base _execute_-method once its operations have completed. This will unregister the zThread from the zThreader and invoke the registered callback (if there was one). After completion the zThread can be garbage collected (unless strong references to it remain within your application).
